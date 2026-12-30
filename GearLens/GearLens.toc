@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: GearLens | 配装透镜
+## Notes: Compare bag items and dungeon upgrades with healing, DPS and tank estimates. /gearlens
+## Notes-zhCN: 背包配装、掉落目标、治疗与输出模拟、坦克防御与抗性。输入 /gearlens 打开。
+## Version: 0.1.0-beta.1
+## SavedVariablesPerCharacter: GearLensDB
+Model.lua
+Scan.lua
+Targets.lua
+Planner.lua
+View.lua
+Main.lua

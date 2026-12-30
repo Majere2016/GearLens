@@ -1,0 +1,12 @@
+{
+  "name": "gearlens-forever-preview",
+  "private": true,
+  "scripts": {
+    "preview": "node tools/build.cjs",
+    "check": "node tools/check.cjs"
+  },
+  "devDependencies": {
+    "fengari-web": "0.1.4",
+    "playwright": "1.62.1"
+  }
+}

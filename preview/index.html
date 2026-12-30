@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>配装透镜 · GearLens ｜ 无限服插件离线预览</title>
+<style>
+*{box-sizing:border-box}
+body{background:#091420 url("data:image/webp;base64,__VALLEY__") center center/cover fixed no-repeat;margin:0;height:100svh;overflow:auto;color:#eee;display:flex;align-items:center;justify-content:center;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(0deg,#040b18aa,transparent 33%,#08122138),#05101c35}
+#window{width:1000px;height:672px;position:relative;flex:none;box-shadow:0 32px 120px #02050bf2,0 3px 13px #000d,0 0 0 2px #151310,0 0 0 3px #524430;background:#0c1521;font-variant-numeric:tabular-nums}
+#window>*{position:absolute}
+span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-shadow:0 1px 2px #070e16aa;letter-spacing:.1px}
+b{display:block} .frame{background:linear-gradient(115deg,#101b2a,#0a111d 48%,#0d1927)}
+.top{background:linear-gradient(180deg,#1c2c3f,#101c2b)}
+.active{background:linear-gradient(0deg,#4f413199,#18233655)}
+.selected{background:linear-gradient(97deg,#1e3a45,#162736)}
+.lit{background:linear-gradient(180deg,#584428,#362919);box-shadow:inset 0 0 0 3px #392916}
+.key{background:linear-gradient(0deg,#152231,#1f3043)}
+svg{width:100%;height:100%;display:block}
+button{background:transparent;cursor:pointer;border:none;color:inherit}
+button:focus-visible,button:hover{background:#efd7a014;outline:1px solid #ffda9455;outline-offset:-1px}
+button:active{background:#efd7a02d}
+#tip{position:fixed;pointer-events:none;line-height:1.65;background:#060e1afc;color:#ffe3ae;border:1px solid #ad905d;max-width:min(340px,90vw);white-space:pre-line;box-shadow:0 5px 15px #000a;padding:12px 15px;font-size:14px;z-index:3}
+#open{position:fixed;padding:15px 23px;background:#152637;border:1px solid #ebbc7a;font-size:19px;color:#ffdea4}
+@media(max-width:700px) and (orientation:portrait){body{justify-content:flex-start;align-items:flex-start}#window{margin:8px}}
+</style>
+<main id="window" aria-label="配装透镜"></main><button hidden id="open">打开配装透镜</button><aside hidden id="tip"></aside>
+<script>__VM__</script>
+<script>
+__ICONS__
+const special=__ART__
+const run=fengari.load(__LUA__,'GearLens')()
+const win=document.getElementById('window'),tip=document.getElementById('tip'),openButton=document.getElementById('open')
+const scale=()=>{win.style.zoom=innerWidth<700&&innerHeight>innerWidth?0.83:Math.min(1.35,(innerWidth-18)/1000,(innerHeight-22)/672,Math.max(1,innerWidth/1370))}
+window.addEventListener('resize',scale)
+scale()
+function tooltip(e,t){
+ if(!t)return
+ tip.textContent=t;tip.hidden=false
+ const rect=e.currentTarget.getBoundingClientRect()
+ const x=e.clientX||rect.right,y=e.clientY||rect.top
+ tip.style.left=Math.max(4,Math.min(x+16,innerWidth-tip.offsetWidth-7))+'px'
+ tip.style.top=Math.max(4,Math.min(y+15,innerHeight-tip.offsetHeight-8))+'px'
+}
+function draw(key){
+ tip.hidden=true
+ if(key==='close'){win.hidden=true;openButton.hidden=false;return}
+ win.hidden=false;openButton.hidden=true
+ const list=JSON.parse(run(key)),parts=document.createDocumentFragment()
+ for(const o of list){
+  const el=document.createElement(({text:'span',hit:'button',icon:'div'})[o.kind]||'b'),s=el.style
+  s.left=o.x+'px';s.top=o.y+'px';s.width=o.w+'px';s.height=o.h+'px'
+  if(o.kind==='box'){s.backgroundColor='#'+o.c;el.className=o.style||''}
+  if(o.kind==='text'){el.textContent=o.text;s.lineHeight=o.h+'px';s.textAlign=o.align.toLowerCase();s.fontWeight=o.bold?650:450;s.fontSize=o.size+'px';s.color='#'+o.c}
+  if(o.kind==='line'){
+    const dx=o.x2-o.x,dy=o.y2-o.y
+    s.width=Math.hypot(dx,dy)+0.6+'px';s.height=o.width+'px';s.transformOrigin='left center'
+    s.backgroundColor='#'+o.c;s.transform='translateY(-50%) rotate('+Math.atan2(dy,dx)+'rad)'
+    if(o.width>2)s.boxShadow='0 0 9px #'+o.c+'40'
+  }
+  if(o.kind==='icon')el.innerHTML=special[o.id]||gearIcon(o.id)
+  if(o.kind==='hit'){
+   el.dataset.action=o.key;el.setAttribute('aria-label',o.title)
+   el.onclick=()=>draw(o.key);el.onpointermove=e=>tooltip(e,o.tip);el.onpointerleave=()=>tip.hidden=true
+   el.onfocus=e=>tooltip(e,o.tip);el.onblur=()=>tip.hidden=true
+  }else el.style.pointerEvents='none'
+  parts.append(el)
+ }
+ win.replaceChildren(parts)
+}
+openButton.onclick=()=>draw('refresh')
+document.addEventListener('keydown',e=>{if(e.key==='Escape')draw('close')})
+draw('refresh')
+</script></html>
